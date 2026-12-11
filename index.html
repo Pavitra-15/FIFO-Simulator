@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive FIFO Page Replacement Algorithm simulator">
+  <title>FIFO Page Replacement Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">▦</span>
+      OS LAB <span class="brand-sub">SIMULATOR</span>
+    </div>
+    <span class="top-tag">OPERATING SYSTEMS · PART B</span>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="eyebrow">MEMORY MANAGEMENT</div>
+      <h1>FIFO Page Replacement</h1>
+      <p>Explore how the First-In, First-Out algorithm manages pages in memory, one request at a time.</p>
+    </section>
+
+    <section class="panel intro">
+      <div class="section-heading">
+        <span class="heading-icon">ⓘ</span>
+        <h2>About the algorithm</h2>
+      </div>
+      <p>
+        FIFO (First-In, First-Out) replaces the page that has been in memory
+        for the longest time. When a requested page is already in a frame,
+        it is a <strong>page hit</strong>. Otherwise, it is a
+        <strong>page fault</strong>. If all frames are full, the oldest
+        page is removed.
+      </p>
+    </section>
+
+    <section class="panel input-panel">
+      <div class="section-heading">
+        <span class="heading-icon">⚙</span>
+        <h2>Simulation input</h2>
+      </div>
+
+      <div class="input-grid">
+        <label class="field">
+          <span>Page reference string</span>
+          <input
+            id="referenceInput"
+            type="text"
+            value="7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2"
+            placeholder="Example: 7, 0, 1, 2, 0, 3"
+          >
+          <small>Enter page numbers separated by commas or spaces.</small>
+        </label>
+
+        <label class="field frame-field">
+          <span>Number of frames</span>
+          <input
+            id="frameInput"
+            type="number"
+            min="1"
+            max="10"
+            value="3"
+          >
+          <small>Choose between 1 and 10 frames.</small>
+        </label>
+      </div>
+
+      <div class="button-row">
+        <button id="runBtn" class="btn btn-primary">
+          ▶ Run simulation
+        </button>
+        <button id="exampleBtn" class="btn btn-secondary">
+          Load example
+        </button>
+        <button id="clearBtn" class="btn btn-ghost">
+          Reset
+        </button>
+      </div>
+
+      <p id="errorMessage" class="error" role="alert"></p>
+    </section>
+
+    <section id="simulationSection" class="panel simulation-panel" hidden>
+      <div class="section-heading">
+        <span class="heading-icon">▤</span>
+        <h2>Step-by-step execution</h2>
+      </div>
+
+      <div class="progress-row">
+        <span id="stepLabel">Step 0 of 0</span>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <span id="progressPercent">0%</span>
+      </div>
+
+      <div class="current-request">
+        <div>
+          <div class="mini-label">CURRENT PAGE REQUEST</div>
+          <div class="request-number" id="currentPage">—</div>
+        </div>
+
+        <div id="statusBadge" class="status-badge neutral">
+          Ready
+        </div>
+
+        <div class="queue-info">
+          <span class="mini-label">NEXT PAGE TO REPLACE</span>
+          <strong id="nextReplace">—</strong>
+        </div>
+      </div>
+
+      <div class="memory-title">
+        <h3>Memory frames</h3>
+        <span class="muted">Oldest page is replaced first</span>
+      </div>
+
+      <div id="framesDisplay" class="frames-display"></div>
+
+      <div class="controls">
+        <button id="prevBtn" class="btn btn-secondary">
+          ← Previous
+        </button>
+        <button id="nextBtn" class="btn btn-primary">
+          Next step →
+        </button>
+        <button id="showAllBtn" class="btn btn-secondary">
+          Show all steps
+        </button>
+      </div>
+
+      <div class="legend">
+        <span><i class="legend-dot hit"></i> Page hit</span>
+        <span><i class="legend-dot fault"></i> Page fault</span>
+        <span><i class="legend-dot empty"></i> Empty frame</span>
+      </div>
+
+      <div class="explanation" id="explanation">
+        Press “Next step” to begin the simulation.
+      </div>
+    </section>
+
+    <section id="resultsSection" class="panel results-panel" hidden>
+      <div class="section-heading">
+        <span class="heading-icon">▥</span>
+        <h2>Simulation results</h2>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Total page requests</span>
+          <strong id="totalRequests">0</strong>
+        </div>
+
+        <div class="stat-card hit-stat">
+          <span>Page hits</span>
+          <strong id="totalHits">0</strong>
+        </div>
+
+        <div class="stat-card fault-stat">
+          <span>Page faults</span>
+          <strong id="totalFaults">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Page fault ratio</span>
+          <strong id="faultRatio">0%</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Page</th>
+              <th>Frame contents</th>
+              <th>Result</th>
+              <th>Replaced page</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+
+      <div class="result-note" id="resultNote"></div>
+    </section>
+
+    <section class="panel how-panel">
+      <div class="section-heading">
+        <span class="heading-icon">☷</span>
+        <h2>How FIFO works</h2>
+      </div>
+
+      <ol class="how-list">
+        <li>
+          <strong>Check the page:</strong>
+          Search for the requested page in memory.
+        </li>
+        <li>
+          <strong>Page hit:</strong>
+          If it exists, keep the frames unchanged.
+        </li>
+        <li>
+          <strong>Page fault:</strong>
+          If it does not exist, load it into an empty frame if one is available.
+        </li>
+        <li>
+          <strong>Replace:</strong>
+          If all frames are full, remove the page that entered memory earliest.
+        </li>
+      </ol>
+    </section>
+
+    <footer>
+      FIFO Page Replacement Simulator
+      <span>·</span>
+      Operating Systems Laboratory
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
